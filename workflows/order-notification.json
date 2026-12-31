@@ -1,0 +1,172 @@
+{
+  "name": "eCommerce: New Order Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-order",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "20ae00c0-73ba-4b3c-a84c-a0796810bec6",
+      "name": "Store Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dfa17dc5-d19a-4a1d-b16f-7a7537396a9c",
+              "name": "order_id",
+              "value": "={{ $json.body.id }}",
+              "type": "string"
+            },
+            {
+              "id": "45159a3b-88a4-41da-8487-26e791b3120b",
+              "name": "customer",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "4c8bc38a-5303-45e1-982e-561361c0968d",
+              "name": "total",
+              "value": "={{ $json.body.total }}",
+              "type": "string"
+            },
+            {
+              "id": "92b33c34-4646-47b7-873c-061b0b064142",
+              "name": "currency",
+              "value": "={{ $json.body.currency }}",
+              "type": "string"
+            },
+            {
+              "id": "bca13385-0a9b-4dd0-a1db-595507a698de",
+              "name": "message",
+              "value": "=New order #{{ $json.body.id }} \u2014 {{ $json.body.total }} {{ $json.body.currency }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c57b4084-f3ad-4a1e-b396-9df0c138724f",
+      "name": "Normalize Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "61d2e5df-4d77-4fdc-8e8a-42baebb018b6",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eaef8ac9-a45e-47eb-aefc-45a6f5e4c31a",
+      "name": "High Value Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2d972433-7c5b-4069-8018-b688bed77b22",
+      "name": "Priority Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cef78f04-2d7b-4b29-baa6-1bfc5f7e7d98",
+      "name": "Standard Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Store Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Event": {
+      "main": [
+        [
+          {
+            "node": "High Value Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Value Order?": {
+      "main": [
+        [
+          {
+            "node": "Priority Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

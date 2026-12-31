@@ -1,0 +1,172 @@
+{
+  "name": "eCommerce: Low Stock Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "low-stock",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "e60ab824-5ede-44ef-898e-5cf955d16ab3",
+      "name": "Store Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b89a1a7e-fe22-407f-a4f4-25c11011cc5f",
+              "name": "product",
+              "value": "={{ $json.body.product_name }}",
+              "type": "string"
+            },
+            {
+              "id": "017af701-2895-4c46-8438-731d5b62c137",
+              "name": "sku",
+              "value": "={{ $json.body.sku }}",
+              "type": "string"
+            },
+            {
+              "id": "422bbb71-f023-43e3-9acd-01694355b8ea",
+              "name": "stock",
+              "value": "={{ $json.body.stock }}",
+              "type": "string"
+            },
+            {
+              "id": "161abc49-1775-447e-a970-0c73ccfd2001",
+              "name": "total",
+              "value": "={{ $json.body.stock }}",
+              "type": "string"
+            },
+            {
+              "id": "a0a6dce9-d233-4848-9592-9ee0165a76f2",
+              "name": "message",
+              "value": "=Low stock: {{ $json.body.product_name }} ({{ $json.body.sku }}) \u2014 only {{ $json.body.stock }} left",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8306d7b-4cac-4eb6-95fc-2fb360d88fd7",
+      "name": "Normalize Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "8c912a6e-8389-4604-a5d4-106e389399c2",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "950690d3-8ead-4a1f-8f8c-2e526ceed02d",
+      "name": "Stock Below 10?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f5d88829-a185-4c55-8089-11a27cd506dc",
+      "name": "Priority Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ca1fe3ac-3cbc-4eb5-aed4-82a177d1fde9",
+      "name": "Standard Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Store Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Event": {
+      "main": [
+        [
+          {
+            "node": "Stock Below 10?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock Below 10?": {
+      "main": [
+        [
+          {
+            "node": "Priority Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

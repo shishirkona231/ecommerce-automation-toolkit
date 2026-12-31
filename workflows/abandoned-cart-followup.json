@@ -1,0 +1,178 @@
+{
+  "name": "eCommerce: Abandoned Cart Follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "abandoned-cart",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "f7653ea2-7473-404f-8cde-cc15cea87aab",
+      "name": "Store Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4cafcc7-8d6e-481a-a258-f0afd62cfeae",
+              "name": "checkout_id",
+              "value": "={{ $json.body.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1851ea05-200d-4b12-8300-3ff6a383d677",
+              "name": "customer",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "a19fdf60-6d94-432d-933f-a26e7437d34e",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "0667973f-1f69-4f4e-a5a7-40040c0bfa67",
+              "name": "total",
+              "value": "={{ $json.body.total }}",
+              "type": "string"
+            },
+            {
+              "id": "8802a851-1302-4b22-9a6e-08409a4055bc",
+              "name": "recovery_url",
+              "value": "={{ $json.body.recovery_url }}",
+              "type": "string"
+            },
+            {
+              "id": "f6c586b1-c6a5-4a22-969a-b74e56fc8f8e",
+              "name": "message",
+              "value": "=Hi {{ $json.body.customer_name }}, you left items in your cart: {{ $json.body.recovery_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cc47475f-61ec-498f-a2fe-19c8c26ebe78",
+      "name": "Normalize Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "b307fca6-3691-4db0-9ca8-db139295cecf",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8ffc009c-84d6-44e6-948d-91f676ebe0ba",
+      "name": "Cart Over 100?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e9010b7a-bf02-4774-8116-35dbe28b2cfd",
+      "name": "Priority Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "675e4891-e5ec-427f-a8bf-84155c4a194f",
+      "name": "Standard Alert (add your channel)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Store Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Event": {
+      "main": [
+        [
+          {
+            "node": "Cart Over 100?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cart Over 100?": {
+      "main": [
+        [
+          {
+            "node": "Priority Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Alert (add your channel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
